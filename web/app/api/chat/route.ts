@@ -15,9 +15,9 @@ import { SYSTEM_PROMPT } from "@/lib/system-prompt";
 export const maxDuration = 300;
 
 export async function POST(req: Request) {
-  const apiKey = process.env.GEMINI_API_KEY;
+  const apiKey = process.env.API_KEY;
   const store = process.env.FILE_SEARCH_STORE;
-  const missing = [!apiKey && "GEMINI_API_KEY", !store && "FILE_SEARCH_STORE"].filter(Boolean);
+  const missing = [!apiKey && "API_KEY", !store && "FILE_SEARCH_STORE"].filter(Boolean);
   if (missing.length) {
     return Response.json({ error: `Missing env: ${missing.join(", ")}` }, { status: 500 });
   }
@@ -26,7 +26,7 @@ export async function POST(req: Request) {
   const google = createGoogleGenerativeAI({ apiKey });
 
   const result = streamText({
-    model: google(process.env.GEMINI_MODEL ?? "gemini-4-hydrogen"),
+    model: google(process.env.GEMINI_MODEL ?? "gemini-3.6-flash"),
     instructions: SYSTEM_PROMPT,
     messages: await convertToModelMessages(messages),
     tools: {

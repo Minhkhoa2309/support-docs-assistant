@@ -1,6 +1,6 @@
 """One Sync run: scrape the help center, write Article files, sync the store, report.
 
-Exit code 0 when nothing failed, 1 otherwise. Needs GEMINI_API_KEY.
+Exit code 0 when nothing failed, 1 otherwise. Needs API_KEY (Gemini API key).
 Optional: FILE_SEARCH_STORE (store resource name), LAST_RUN_PATH (where last_run.json goes).
 """
 
@@ -24,9 +24,9 @@ LAST_RUN = HERE / "last_run.json"
 
 
 def main() -> int:
-    api_key = os.environ.get("GEMINI_API_KEY")
+    api_key = os.environ.get("API_KEY")
     if not api_key:
-        print("fatal: GEMINI_API_KEY not set")
+        print("fatal: API_KEY not set")
         return 1
 
     store_name = None

@@ -1,4 +1,4 @@
-"""Live check of GeminiStore against a throwaway store. Needs GEMINI_API_KEY.
+"""Live check of GeminiStore against a throwaway store. Needs API_KEY.
 
 Run from sync/:  python scripts/smoke_store.py
 """
@@ -13,7 +13,7 @@ from google import genai  # noqa: E402
 from docsync.models import ArticleFile  # noqa: E402
 from docsync.store import GeminiStore  # noqa: E402
 
-client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
+client = genai.Client(api_key=os.environ["API_KEY"])
 store = GeminiStore(client, None, display_name="support-docs-smoke")
 article = ArticleFile(
     article_id="1",

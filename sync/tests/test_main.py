@@ -11,6 +11,7 @@ def test_publish_writes_to_last_run_path(tmp_path, monkeypatch):
 
 
 def test_missing_key_exits_1(monkeypatch, capsys):
-    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    monkeypatch.delenv("API_KEY", raising=False)
+    monkeypatch.setenv("GEMINI_API_KEY", "old-name-must-be-ignored")
     assert main.main() == 1
-    assert "GEMINI_API_KEY not set" in capsys.readouterr().out
+    assert "API_KEY not set" in capsys.readouterr().out

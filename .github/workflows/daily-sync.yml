@@ -1,5 +1,5 @@
 # Daily job: build the sync Docker image, run it once, publish the result.
-# Needs repo secret GEMINI_API_KEY and repo variable FILE_SEARCH_STORE.
+# Needs repo secret GEMINI_API_KEY (passed to the container as API_KEY) and repo variable FILE_SEARCH_STORE.
 name: Daily sync
 
 on:
@@ -26,13 +26,13 @@ jobs:
 
       - name: Run sync
         env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          API_KEY: ${{ secrets.GEMINI_API_KEY }}
           FILE_SEARCH_STORE: ${{ vars.FILE_SEARCH_STORE }}
         run: |
           set -o pipefail
           mkdir -p runs
           docker run --rm \
-            -e GEMINI_API_KEY -e FILE_SEARCH_STORE \
+            -e API_KEY -e FILE_SEARCH_STORE \
             -e LAST_RUN_PATH=/out/last_run.json \
             -v "$PWD/runs:/out" \
             support-docs-sync | tee runs/last_run.log
