@@ -1,0 +1,10 @@
+.env
+__pycache__/
+.venv/
+sync/articles/*
+!sync/articles/samples/
+sync/last_run.json
+web/node_modules/
+web/.next/
+web/.env.local
+.superpowers/
