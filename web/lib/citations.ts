@@ -1,5 +1,8 @@
 import { METADATA_KEYS } from "./store-contract";
 
+/** Metadata the chat route attaches to each assistant message. */
+export type ChatMetadata = { citations?: string[] };
+
 type MetadataEntry = { key?: unknown; stringValue?: unknown };
 
 /**
