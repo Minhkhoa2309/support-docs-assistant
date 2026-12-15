@@ -34,6 +34,7 @@ cd web && pnpm test              # citation builder + error messages
 
 ## How it works
 
+- **Vector store:** Gemini File Search, Gemini's managed vector store (the "Gemini equivalent" the brief allows). `sync/docsync/store.py` uploads each article through the API; Gemini chunks (300/40), embeds and indexes it, and the chat retrieves the top 5 chunks by similarity.
 - **Scrape:** all ~400 published articles come from the help center's public Zendesk API, which returns only article bodies, so there is no nav or ads to strip.
 - **Convert** (`sync/docsync/convert.py`): BeautifulSoup cleanup, then markdownify.
   - Styling is stripped, NOTE/TIP tables become blockquotes, embedded videos become links, and code becomes fenced blocks.
@@ -54,4 +55,4 @@ cd web && pnpm test              # citation builder + error messages
 
 ## Daily job
 
-`.github/workflows/daily-sync.yml` runs at 02:00 UTC (and on demand). It builds the `sync/` Docker image, runs it with the repo secret `GEMINI_API_KEY` (passed in as `API_KEY`) and the variable `FILE_SEARCH_STORE`, and commits `runs/last_run.json` and `runs/last_run.log`. GitHub Actions was chosen because it is free, needs no billing account, runs the exact container, and gives graders a public run history.
+`.github/workflows/daily-sync.yml` runs at 02:00 UTC (and on demand). It builds the `sync/` Docker image, runs it with the repo secret `GEMINI_API_KEY` (passed in as `API_KEY`) and the variable `FILE_SEARCH_STORE`, and commits `runs/last_run.json` and `runs/last_run.log`.
