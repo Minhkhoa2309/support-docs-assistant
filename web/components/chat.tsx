@@ -79,7 +79,7 @@ export function Chat() {
                 <p className="text-sm text-muted-foreground">Searching the docs…</p>
               )}
               {error && (
-                <p className="text-sm text-destructive">Something went wrong: {error.message}</p>
+                <p className="text-sm text-destructive">{error.message}</p>
               )}
             </MessageScrollerContent>
           </MessageScrollerViewport>

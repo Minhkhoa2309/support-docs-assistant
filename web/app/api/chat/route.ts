@@ -8,9 +8,11 @@ import {
   type UIMessage,
 } from "ai";
 import { buildCitationLines, extractCitationUrls, type ChatMetadata } from "@/lib/citations";
+import { describeChatError } from "@/lib/chat-errors";
 import { SYSTEM_PROMPT } from "@/lib/system-prompt";
 
-export const maxDuration = 60;
+// File Search answers can take well over a minute when Gemini is busy.
+export const maxDuration = 300;
 
 export async function POST(req: Request) {
   const apiKey = process.env.GEMINI_API_KEY;
@@ -38,6 +40,10 @@ export async function POST(req: Request) {
     stream: toUIMessageStream<ToolSet, UIMessage<ChatMetadata>>({
       stream: result.stream,
       sendSources: true,
+      onError: (error) => {
+        console.error("chat error:", error);
+        return describeChatError(error);
+      },
       messageMetadata: ({ part }) => {
         if (part.type === "finish-step") {
           retrievedUrls.push(...extractCitationUrls(part.providerMetadata));
