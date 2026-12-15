@@ -109,3 +109,34 @@ def test_images_absolute():
 def test_blank_lines_collapsed():
     md = html_to_markdown("<p>a</p><p></p><p></p><p>b</p>")
     assert "\n\n\n" not in md
+
+
+def table(*rows: str) -> str:
+    return "<table><tbody>" + "".join(f"<tr><td>{r}</td></tr>" for r in rows) + "</tbody></table>"
+
+
+def test_callout_header_with_colon():
+    md = html_to_markdown(table("<strong><span>Note:</span></strong>", "Restart the player."))
+    assert "> **Note:** Restart the player." in md
+
+
+def test_callout_important_note_header():
+    md = html_to_markdown(table("<p><strong>IMPORTANT NOTE</strong></p>", "Back up first."))
+    assert "> **Important note:** Back up first." in md
+
+
+def test_single_cell_callout_bold_label():
+    md = html_to_markdown(table("<strong>NOTE: </strong>This feature is on <strong>Pro Plus</strong>."))
+    assert "> **Note:** This feature is on **Pro Plus**." in md
+    assert "|" not in md
+
+
+def test_single_cell_callout_plain_label():
+    md = html_to_markdown(table("Note: OptiSync is only available on Pro Plus."))
+    assert "> **Note:** OptiSync is only available on Pro Plus." in md
+
+
+def test_heading_table_is_not_a_callout():
+    md = html_to_markdown(table("<strong>Use Case</strong>", "Show menus in a cafe."))
+    assert ">" not in md
+    assert "Use Case" in md

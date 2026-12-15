@@ -19,7 +19,8 @@ from .zendesk import RawArticle
 
 ARTICLE_URL = "https://support.optisigns.com/hc/en-us/articles/{id}"
 ARTICLE_LINK = re.compile(r"^https?://support\.optisigns\.com/hc/en-us/articles/(\d+)")
-CALLOUT_LABELS = {"NOTE", "TIP", "IMPORTANT", "WARNING", "CAUTION"}
+CALLOUT_LABELS = {"NOTE", "TIP", "IMPORTANT", "IMPORTANT NOTE", "WARNING", "CAUTION"}
+INLINE_LABEL = re.compile(r"^(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\s*:\s*", re.IGNORECASE)
 VIDEO_PROVIDERS = {"youtube": "YouTube", "canva": "Canva", "wistia": "Wistia", "vimeo": "Vimeo"}
 MAX_SLUG = 60
 
@@ -71,27 +72,60 @@ def _strip_noise(soup: BeautifulSoup) -> None:
 
 
 def _callouts_to_blockquotes(soup: BeautifulSoup) -> None:
-    """A one-column table whose first cell is a label (NOTE, TIP...) is a callout."""
+    """One-column tables used as NOTE/TIP boxes become "> **Note:** ..." blockquotes.
+
+    Two shapes appear in the help center:
+    - a label row ("NOTE", "Note:", "IMPORTANT NOTE") followed by content rows;
+    - a single cell whose text starts with the label ("NOTE: This feature ...").
+    """
     for table in soup.find_all("table"):
-        rows = table.find_all("tr")
-        cells = [row.find_all(["td", "th"]) for row in rows]
-        if not rows or any(len(c) != 1 for c in cells):
+        cells = [row.find_all(["td", "th"]) for row in table.find_all("tr")]
+        if not cells or any(len(c) != 1 for c in cells):
             continue
-        label = cells[0][0].get_text(strip=True).upper()
-        if label not in CALLOUT_LABELS:
-            continue
-        quote = soup.new_tag("blockquote")
-        intro = soup.new_tag("strong")
-        intro.string = f"{label.capitalize()}:"
-        paragraph = soup.new_tag("p")
-        paragraph.append(intro)
-        paragraph.append(" ")
-        for cell in cells[1:]:
-            for child in list(cell[0].contents):
-                paragraph.append(child)
-        quote.append(paragraph)
+        first = cells[0][0]
+        label = _label_of(first.get_text(" ", strip=True))
+        if label and len(cells) > 1:
+            body = [child for cell in cells[1:] for child in list(cell[0].contents)]
+        else:
+            label = _strip_inline_label(first)
+            if not label:
+                continue
+            body = list(first.contents)
         container = table.parent if table.parent and table.parent.name == "figure" else table
-        container.replace_with(quote)
+        container.replace_with(_blockquote(soup, label, body))
+
+
+def _label_of(text: str) -> str | None:
+    """The callout label if `text` is only a label ("NOTE", "Note:", "IMPORTANT NOTE")."""
+    normalized = " ".join(text.upper().rstrip(":").split())
+    return normalized.capitalize() if normalized in CALLOUT_LABELS else None
+
+
+def _strip_inline_label(cell: Tag) -> str | None:
+    """If the cell text starts with "NOTE:" (etc.), remove that prefix and return the label."""
+    match = INLINE_LABEL.match(cell.get_text(" ", strip=True))
+    if not match:
+        return None
+    first_text = cell.find(string=lambda t: t.strip())
+    holder = first_text.parent
+    if holder is not cell and holder.get_text(strip=True).rstrip(":").upper() == match.group(1).upper():
+        holder.decompose()  # <strong>NOTE: </strong>
+    else:
+        first_text.replace_with(INLINE_LABEL.sub("", first_text.lstrip(), count=1))
+    return match.group(1).capitalize()
+
+
+def _blockquote(soup: BeautifulSoup, label: str, body: list) -> Tag:
+    quote = soup.new_tag("blockquote")
+    paragraph = soup.new_tag("p")
+    intro = soup.new_tag("strong")
+    intro.string = f"{label}:"
+    paragraph.append(intro)
+    paragraph.append(" ")
+    for child in body:
+        paragraph.append(child)
+    quote.append(paragraph)
+    return quote
 
 
 def _embeds_to_links(soup: BeautifulSoup) -> None:
