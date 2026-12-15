@@ -1,10 +1,20 @@
+# secrets
 .env
+# take-home brief and private planning notes: never published
+*.pdf
+.scratch/
+docs/superpowers/
+# python
 __pycache__/
+*.pyc
 .venv/
 sync/articles/*
 !sync/articles/samples/
 sync/last_run.json
+# web
 web/node_modules/
 web/.next/
 web/.env.local
+# tooling
 .superpowers/
+.DS_Store
