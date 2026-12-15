@@ -6,4 +6,6 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY docsync/ docsync/
 COPY main.py .
 
-CMD ["python", "main.py"]
+# `docker run <image>` and `docker run <image> main.py` both run one Sync run.
+ENTRYPOINT ["python"]
+CMD ["main.py"]

@@ -9,7 +9,7 @@ A daily job scrapes every article to clean Markdown and syncs only the changes i
 
 ## Setup
 
-- Python 3.12, Docker, Node 20+ with pnpm, and a [Gemini API key](https://aistudio.google.com/apikey).
+- Python 3.12 (dependencies pinned in `sync/requirements.txt`), Docker, Node 20+ with pnpm, and a [Gemini API key](https://aistudio.google.com/apikey).
 - `cp sync/.env.sample .env` and fill in `API_KEY`. Leave `FILE_SEARCH_STORE` empty on the first run; the job creates the store `support-docs-articles` and prints its name.
 - `cp web/.env.local.example web/.env.local` with the same `API_KEY` and the printed `FILE_SEARCH_STORE`.
 
@@ -22,7 +22,7 @@ set -a && . ../.env && set +a && .venv/bin/python main.py
 
 # same job in Docker: runs once, exits 0
 docker build -t support-docs-sync sync/
-docker run -e API_KEY=... -e FILE_SEARCH_STORE=... support-docs-sync
+docker run -e API_KEY=... -e FILE_SEARCH_STORE=... support-docs-sync main.py
 
 # chat UI at http://localhost:3000
 cd web && pnpm install && pnpm dev
@@ -48,7 +48,7 @@ cd web && pnpm test              # citation builder + error messages
   - One article is one document, which the delta needs.
   - The API doesn't report chunk counts, so the log shows an estimate computed from the same rule (`chunks_embedded≈`).
 - **Chat** (`web/`): the Vercel AI SDK with Gemini's File Search tool (top 5 chunks) and the required system prompt.
-  - Citations are built from the `url` metadata of the chunks actually retrieved, at most 3 and deduplicated, so they can't be invented.
+  - The citation list under each answer is built from the `url` metadata of the chunks actually retrieved (at most 3, deduplicated), so it always points at real articles. The model may also write its own `Article URL:` lines, as the system prompt asks; those appear in the answer text as written.
   - The default model is `gemini-3.6-flash`; set `GEMINI_MODEL` to change it.
 - **Why not AI Studio:** Gemini File Search isn't available in AI Studio's UI, so the assistant is configured in code and the screenshot shows this app.
 
