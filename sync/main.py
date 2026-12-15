@@ -1,7 +1,7 @@
 """One Sync run: scrape the help center, write Article files, sync the store, report.
 
 Exit code 0 when nothing failed, 1 otherwise. Needs GEMINI_API_KEY.
-Optional: FILE_SEARCH_STORE (store resource name), PUBLIC_BUCKET (GCS bucket for last_run.json).
+Optional: FILE_SEARCH_STORE (store resource name), LAST_RUN_PATH (where last_run.json goes).
 """
 
 from __future__ import annotations
@@ -59,21 +59,10 @@ def write_article_files(articles) -> None:
 
 
 def publish(result: dict) -> None:
-    """Write last_run.json locally, and to the public bucket when one is configured."""
-    body = json.dumps(result, indent=2)
-    LAST_RUN.write_text(body, encoding="utf-8")
-    bucket = os.environ.get("PUBLIC_BUCKET")
-    if not bucket:
-        return
-    try:
-        from google.cloud import storage
-
-        blob = storage.Client().bucket(bucket).blob("last_run.json")
-        blob.cache_control = "no-cache"
-        blob.upload_from_string(body, content_type="application/json")
-        print(f"published https://storage.googleapis.com/{bucket}/last_run.json")
-    except Exception as error:  # noqa: BLE001 - publishing must not hide the run result
-        print(f"warning: could not publish last_run.json: {error}")
+    """Write last_run.json (to LAST_RUN_PATH if set; the daily workflow commits it)."""
+    path = Path(os.environ.get("LAST_RUN_PATH") or LAST_RUN)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
