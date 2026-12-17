@@ -9,6 +9,7 @@ Two steps:
 from __future__ import annotations
 
 import hashlib
+import html
 import re
 
 from bs4 import BeautifulSoup, Tag
@@ -134,6 +135,7 @@ def _embeds_to_links(soup: BeautifulSoup) -> None:
         if not src:
             embed.decompose()
             continue
+        src = html.unescape(src)  # some bodies escape "&" twice
         if src.startswith("//"):
             src = "https:" + src
         link = soup.new_tag("a", href=src)
@@ -157,6 +159,7 @@ def _provider(src: str) -> str:
 
 def _canonicalise_links(soup: BeautifulSoup) -> None:
     for anchor in soup.find_all("a", href=True):
+        anchor["href"] = html.unescape(anchor["href"])  # some bodies escape "&" twice
         match = ARTICLE_LINK.match(anchor["href"])
         if match:
             anchor["href"] = ARTICLE_URL.format(id=match.group(1))

@@ -140,3 +140,15 @@ def test_heading_table_is_not_a_callout():
     md = html_to_markdown(table("<strong>Use Case</strong>", "Show menus in a cafe."))
     assert ">" not in md
     assert "Use Case" in md
+
+
+def test_double_escaped_anchor_link_unescaped():
+    # Some article bodies escape "&" twice; the link target must still be a plain "&".
+    md = html_to_markdown('<p><a href="#Playlist&amp;amp;Schedule">Playlists</a></p>')
+    assert md == "[Playlists](#Playlist&Schedule)"
+
+
+def test_double_escaped_embed_url_unescaped():
+    md = html_to_markdown('<iframe src="https://calendar.google.com/embed?height=1080&amp;amp;wkst=1"></iframe>')
+    assert "&amp;" not in md
+    assert "(https://calendar.google.com/embed?height=1080&wkst=1)" in md
