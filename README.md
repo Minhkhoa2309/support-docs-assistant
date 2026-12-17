@@ -1,7 +1,6 @@
 # support-docs-assistant
 
-A support chatbot that answers only from a public help center and cites its articles.
-A daily job scrapes every article to clean Markdown and syncs only the changes into a Gemini File Search store; a Next.js chat answers from that store.
+A support chatbot that answers only from a public help center and cites its articles. A daily job turns every article into clean Markdown and syncs only the changes into a Gemini File Search store; a Next.js chat answers from that store.
 
 ![Assistant answering "How do I add a YouTube video?" with an Article URL citation](docs/screenshot.jpg)
 
@@ -9,8 +8,8 @@ A daily job scrapes every article to clean Markdown and syncs only the changes i
 
 ## Setup
 
-- Python 3.12 (dependencies pinned in `sync/requirements.txt`), Docker, Node 20+ with pnpm, and a [Gemini API key](https://aistudio.google.com/apikey).
-- `cp sync/.env.sample .env` and fill in `API_KEY`. Leave `FILE_SEARCH_STORE` empty on the first run; the job creates the store `support-docs-articles` and prints its name.
+- Python 3.12, Docker, Node 20+ with pnpm, and a [Gemini API key](https://aistudio.google.com/apikey).
+- `cp sync/.env.sample .env` and fill in `API_KEY`. Leave `FILE_SEARCH_STORE` empty on the first run; the job creates the store and prints its name.
 - `cp web/.env.local.example web/.env.local` with the same `API_KEY` and the printed `FILE_SEARCH_STORE`.
 
 ## Run locally
@@ -34,25 +33,13 @@ cd web && pnpm test              # citation builder + error messages
 
 ## How it works
 
-- **Vector store:** Gemini File Search, Gemini's managed vector store (the "Gemini equivalent" the brief allows). `sync/docsync/store.py` uploads each article through the API; Gemini chunks (300/40), embeds and indexes it, and the chat retrieves the top 5 chunks by similarity.
 - **Scrape:** all ~400 published articles come from the help center's public Zendesk API, which returns only article bodies, so there is no nav or ads to strip.
-- **Convert** (`sync/docsync/convert.py`): BeautifulSoup cleanup, then markdownify.
-  - Styling is stripped, NOTE/TIP tables become blockquotes, embedded videos become links, and code becomes fenced blocks.
-  - In-page `#anchor` links are kept. Links between articles become canonical article URLs.
-  - Each file is `<id>-<slug>.md` and starts with its title and an `Article URL:` line.
-- **Delta** (`sync/docsync/sync.py`): each stored document carries `article_id`, `url` and the SHA-256 of its Markdown as metadata, so the store itself is the state.
-  - Each run uploads new or changed articles (new version first, then the old one is deleted), deletes removed ones, and skips the rest.
-  - It logs `added / updated / skipped / removed / failed`, files embedded and chunks embedded.
-  - It refuses to run if a scrape returns less than half the store, so an outage can't wipe it.
-- **Chunking:** 300 words with 40 words of overlap.
-  - Most how-to sections fit in one chunk, so a procedure stays together, and the overlap keeps sentences that cross a boundary.
-  - One article is one document, which the delta needs.
-  - The API doesn't report chunk counts, so the log shows an estimate computed from the same rule (`chunks_embedded≈`).
-- **Chat** (`web/`): the Vercel AI SDK with Gemini's File Search tool (top 5 chunks) and the required system prompt.
-  - The citation list under each answer is built from the `url` metadata of the chunks actually retrieved (at most 3, deduplicated), so it always points at real articles. The model may also write its own `Article URL:` lines, as the system prompt asks; those appear in the answer text as written.
-  - The default model is `gemini-3.6-flash`; set `GEMINI_MODEL` to change it.
-- **Why not AI Studio:** Gemini File Search isn't available in AI Studio's UI, so the assistant is configured in code and the screenshot shows this app.
+- **Convert** (`sync/docsync/convert.py`): BeautifulSoup cleanup, then markdownify. Headings, lists and code blocks are kept; NOTE/TIP boxes become blockquotes, videos become links, and links between articles become canonical URLs, while `#anchor` links stay. Each file is `<id>-<slug>.md` and starts with its title and an `Article URL:` line.
+- **Vector store and chunking:** a Gemini File Search store, uploaded through the API (`sync/docsync/store.py`), chunked at 300 words with 40 words of overlap. Most how-to sections fit in one chunk, so a procedure stays together. The API doesn't report chunk counts, so the log shows an estimate from the same rule (`chunks_embedded≈`).
+- **Delta** (`sync/docsync/sync.py`): each stored document carries its article id, URL and the SHA-256 of its Markdown, so the store itself is the state. New or changed articles are uploaded, removed ones are deleted, the rest are skipped, and the log reports added / updated / skipped / removed / failed. A run that scrapes less than half the store stops, so an outage can't wipe it.
+- **Chat** (`web/`): the Vercel AI SDK with Gemini's File Search tool and the required system prompt. Citations come from the URLs of the chunks actually retrieved (at most 3), so they always point at real articles.
+- **Why not AI Studio:** File Search isn't available in AI Studio's UI, so the assistant is configured in code and the screenshot shows this app.
 
 ## Daily job
 
-`.github/workflows/daily-sync.yml` runs at 02:00 UTC (and on demand). It builds the `sync/` Docker image, runs it with the repo secret `GEMINI_API_KEY` (passed in as `API_KEY`) and the variable `FILE_SEARCH_STORE`, and commits `runs/last_run.json` and `runs/last_run.log`.
+`.github/workflows/daily-sync.yml` builds the `sync/` image and runs it daily at 02:00 UTC (and on demand) with the `GEMINI_API_KEY` secret as `API_KEY`, then commits `runs/last_run.json` and `runs/last_run.log`. **Why GitHub Actions:** it runs the same Docker image on a schedule for free, and anyone can read each run's result in the repo without logging in. Moving to Cloud Run Jobs, Render or Railway would change only the scheduler, not the image or `main.py`.
