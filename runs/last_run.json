@@ -1,5 +1,5 @@
 {
-  "run": "2026-12-19T07:07:03Z",
+  "run": "2026-12-20T07:14:10Z",
   "added": 0,
   "updated": 0,
   "skipped": 399,
@@ -8,6 +8,6 @@
   "files_embedded": 0,
   "chunks_embedded": 0,
   "store_docs": 399,
-  "duration_s": 6,
+  "duration_s": 3,
   "store": "fileSearchStores/supportdocsarticles-rydj9ouzuqu4"
 }
