@@ -1,10 +1,12 @@
-# Build the web/ image and push it to GitHub Container Registry on every change to web/.
-# Argo CD deploys web/k8s/, which pulls ghcr.io/minhkhoa2309/support-docs-web:latest.
+# Build the web/ image and push it to GitHub Container Registry.
+# - push to main (web/ changed): tags :latest and :<commit sha>
+# - push a git tag like v2:      tags :v2  (release: then set that tag in web/k8s/deployment.yaml)
 name: Web image
 
 on:
   push:
     branches: [main]
+    tags: ["v*"] # path filters below don't apply to tag pushes
     paths: ["web/**", "!web/k8s/**", ".github/workflows/web-image.yml"]
   workflow_dispatch:
 
@@ -24,11 +26,18 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
+      - id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ghcr.io/minhkhoa2309/support-docs-web
+          tags: |
+            type=raw,value=latest,enable={{is_default_branch}}
+            type=sha,format=long,prefix=,enable={{is_default_branch}}
+            type=ref,event=tag
       - uses: docker/build-push-action@v6
         with:
           context: web
           platforms: linux/amd64,linux/arm64
           push: true
-          tags: |
-            ghcr.io/minhkhoa2309/support-docs-web:latest
-            ghcr.io/minhkhoa2309/support-docs-web:${{ github.sha }}
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
