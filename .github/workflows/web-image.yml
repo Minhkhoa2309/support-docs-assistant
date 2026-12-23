@@ -1,0 +1,34 @@
+# Build the web/ image and push it to GitHub Container Registry on every change to web/.
+# Argo CD deploys web/k8s/, which pulls ghcr.io/minhkhoa2309/support-docs-web:latest.
+name: Web image
+
+on:
+  push:
+    branches: [main]
+    paths: ["web/**", "!web/k8s/**", ".github/workflows/web-image.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write # to push to ghcr.io
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: docker/setup-qemu-action@v3 # emulate arm64 so the image runs on Apple Silicon / minikube
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: web
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: |
+            ghcr.io/minhkhoa2309/support-docs-web:latest
+            ghcr.io/minhkhoa2309/support-docs-web:${{ github.sha }}

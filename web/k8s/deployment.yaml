@@ -16,7 +16,8 @@ spec:
     spec:
       containers:
         - name: web
-          image: support-docs-web:latest
+          image: ghcr.io/minhkhoa2309/support-docs-web:latest
+          imagePullPolicy: Always
           ports:
             - containerPort: 3000
           env:
