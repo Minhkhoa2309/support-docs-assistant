@@ -1,0 +1,44 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+  labels:
+    app: web
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: web
+  template:
+    metadata:
+      labels:
+        app: web
+    spec:
+      containers:
+        - name: web
+          image: support-docs-web:latest
+          ports:
+            - containerPort: 3000
+          env:
+            - name: API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: web-secrets
+                  key: API_KEY
+            - name: FILE_SEARCH_STORE
+              valueFrom:
+                secretKeyRef:
+                  name: web-secrets
+                  key: FILE_SEARCH_STORE
+            - name: GEMINI_MODEL
+              value: gemini-3.6-flash
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 3000
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              memory: 512Mi
