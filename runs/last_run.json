@@ -1,13 +1,13 @@
 {
-  "run": "2026-12-23T07:57:51Z",
+  "run": "2026-12-24T07:58:36Z",
   "added": 0,
-  "updated": 0,
-  "skipped": 399,
+  "updated": 1,
+  "skipped": 398,
   "removed": 0,
   "failed": 0,
-  "files_embedded": 0,
-  "chunks_embedded": 0,
+  "files_embedded": 1,
+  "chunks_embedded": 5,
   "store_docs": 399,
-  "duration_s": 6,
+  "duration_s": 10,
   "store": "fileSearchStores/supportdocsarticles-rydj9ouzuqu4"
 }
