@@ -1,0 +1,16 @@
+{{ include "support-docs-web.fullname" . }} is deployed with image {{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}.
+
+1. The pod needs Secret "{{ .Values.app.existingSecret }}" in namespace {{ .Release.Namespace }}. If it is missing, create it:
+     kubectl -n {{ .Release.Namespace }} create secret generic {{ .Values.app.existingSecret }} --from-env-file=web/.env.local
+
+2. Open the app:
+{{- if .Values.ingress.enabled }}
+{{- range $host := .Values.ingress.hosts }}
+  {{- range .paths }}
+     http{{ if $.Values.ingress.tls }}s{{ end }}://{{ $host.host }}{{ .path }}
+  {{- end }}
+{{- end }}
+{{- else }}
+     kubectl -n {{ .Release.Namespace }} port-forward svc/{{ include "support-docs-web.fullname" . }} 8080:{{ .Values.service.port }}
+     then visit http://127.0.0.1:8080
+{{- end }}

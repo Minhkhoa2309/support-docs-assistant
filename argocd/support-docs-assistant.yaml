@@ -1,0 +1,19 @@
+# Argo CD Application for the web app: syncs web/k8s/ into the support-docs namespace.
+# Create it with: kubectl apply -f argocd/support-docs-assistant.yaml
+# Before the first sync, create the web-secrets Secret in support-docs (see web/k8s/deployment.yaml).
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: support-docs-assistant
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/Minhkhoa2309/support-docs-assistant.git
+    targetRevision: HEAD
+    path: web/k8s
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: support-docs

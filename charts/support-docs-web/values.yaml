@@ -1,0 +1,111 @@
+# Default values for support-docs-web.
+# Override per environment with a values file (-f) or, under Argo CD, spec.source.helm.valuesObject.
+
+replicaCount: 1
+
+image:
+  repository: ghcr.io/minhkhoa2309/support-docs-web
+  pullPolicy: IfNotPresent
+  # Overrides the image tag whose default is the chart appVersion.
+  tag: ""
+
+# Secrets for pulling the image from a private registry. The GHCR image is public, so none are needed.
+imagePullSecrets: []
+nameOverride: ""
+fullnameOverride: ""
+
+# App configuration.
+app:
+  # Port the Next.js server listens on inside the container.
+  port: 3000
+  # Gemini model used for answers.
+  geminiModel: gemini-3.6-flash
+  # Name of an existing Secret with keys API_KEY and FILE_SEARCH_STORE (required).
+  # The chart never creates it, so the API key stays out of git. Create it in the release namespace:
+  #   kubectl -n <namespace> create secret generic web-secrets --from-env-file=web/.env.local
+  existingSecret: web-secrets
+  # Extra environment variables for the container, e.g. [{name: NODE_OPTIONS, value: "--max-old-space-size=384"}].
+  extraEnv: []
+
+serviceAccount:
+  # Specifies whether a service account should be created.
+  create: true
+  # The app never calls the Kubernetes API, so it gets no API token.
+  automount: false
+  # Annotations to add to the service account.
+  annotations: {}
+  # The name of the service account to use.
+  # If not set and create is true, a name is generated using the fullname template.
+  name: ""
+
+podAnnotations: {}
+podLabels: {}
+
+# Pod and container run as the image's non-root `node` user (uid 1000) with a read-only root filesystem.
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 1000
+  runAsGroup: 1000
+  fsGroup: 1000
+  seccompProfile:
+    type: RuntimeDefault
+
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop:
+      - ALL
+
+service:
+  type: ClusterIP
+  port: 80
+
+ingress:
+  enabled: false
+  # e.g. "nginx" on minikube after `minikube addons enable ingress`.
+  className: ""
+  annotations: {}
+  hosts:
+    - host: support-docs.local
+      paths:
+        - path: /
+          pathType: Prefix
+  tls: []
+  #  - secretName: support-docs-tls
+  #    hosts:
+  #      - support-docs.local
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 256Mi
+  limits:
+    memory: 512Mi
+
+livenessProbe:
+  httpGet:
+    path: /
+    port: http
+  periodSeconds: 20
+  failureThreshold: 3
+readinessProbe:
+  httpGet:
+    path: /
+    port: http
+  periodSeconds: 10
+
+autoscaling:
+  enabled: false
+  minReplicas: 1
+  maxReplicas: 5
+  targetCPUUtilizationPercentage: 80
+  # targetMemoryUtilizationPercentage: 80
+
+# Additional volumes and mounts. The chart already mounts writable emptyDirs at /tmp and /app/.next/cache.
+volumes: []
+volumeMounts: []
+
+nodeSelector: {}
+tolerations: []
+affinity: {}

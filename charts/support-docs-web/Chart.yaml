@@ -1,0 +1,17 @@
+apiVersion: v2
+name: support-docs-web
+description: Support chat (Next.js) that answers only from a Gemini File Search store and cites its articles
+type: application
+home: https://github.com/Minhkhoa2309/support-docs-assistant
+sources:
+  - https://github.com/Minhkhoa2309/support-docs-assistant/tree/main/web
+keywords:
+  - nextjs
+  - gemini
+  - chatbot
+
+# Chart version (SemVer). Bump it whenever anything in this chart changes.
+version: 0.1.0
+
+# Image tag deployed when values.image.tag is empty. Bump it on each image release (git tag vN).
+appVersion: "v2"

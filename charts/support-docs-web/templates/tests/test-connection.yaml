@@ -1,0 +1,28 @@
+# `helm test <release>` runs this pod to check the Service answers. Argo CD skips test hooks.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: "{{ include "support-docs-web.fullname" . }}-test-connection"
+  labels:
+    {{- include "support-docs-web.labels" . | nindent 4 }}
+  annotations:
+    "helm.sh/hook": test
+    "helm.sh/hook-delete-policy": before-hook-creation,hook-succeeded
+spec:
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 65534
+    seccompProfile:
+      type: RuntimeDefault
+  containers:
+    - name: wget
+      image: busybox:1.37
+      command: ["wget"]
+      args: ["-q", "-O", "/dev/null", "{{ include "support-docs-web.fullname" . }}:{{ .Values.service.port }}"]
+      securityContext:
+        allowPrivilegeEscalation: false
+        readOnlyRootFilesystem: true
+        capabilities:
+          drop:
+            - ALL
+  restartPolicy: Never

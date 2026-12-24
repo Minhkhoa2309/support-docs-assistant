@@ -1,0 +1,31 @@
+# Argo CD Application that deploys the Helm chart in charts/support-docs-web.
+# Argo CD renders the chart itself (like `helm template`), so no `helm install` is needed.
+# Create it with: kubectl apply -f argocd/support-docs-web-helm.yaml
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: support-docs-web-helm
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/Minhkhoa2309/support-docs-assistant.git
+    targetRevision: HEAD
+    path: charts/support-docs-web
+    helm:
+      releaseName: support-docs-web # resources are named support-docs-web
+      valueFiles:
+        - values.yaml
+      # Override chart values here to try Helm through Argo CD, e.g.:
+      # valuesObject:
+      #   replicaCount: 2
+      #   image:
+      #     tag: v2
+      #   app:
+      #     geminiModel: gemini-3.6-flash
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: support-docs-helm
+  syncPolicy:
+    syncOptions:
+      - CreateNamespace=true

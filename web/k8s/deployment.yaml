@@ -14,7 +14,6 @@ spec:
       labels:
         app: web
     spec:
-      serviceAccountName: web # bound to ClusterRole support-docs-web-reader (clusterrole.yaml)
       containers:
         - name: web
           image: ghcr.io/minhkhoa2309/support-docs-web:v2
