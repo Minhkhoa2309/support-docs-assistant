@@ -1,13 +1,13 @@
 {
-  "run": "2026-12-30T08:45:32Z",
-  "added": 0,
-  "updated": 1,
-  "skipped": 402,
+  "run": "2026-12-31T08:41:34Z",
+  "added": 1,
+  "updated": 3,
+  "skipped": 400,
   "removed": 0,
   "failed": 0,
-  "files_embedded": 1,
-  "chunks_embedded": 5,
-  "store_docs": 403,
-  "duration_s": 12,
+  "files_embedded": 4,
+  "chunks_embedded": 19,
+  "store_docs": 404,
+  "duration_s": 7,
   "store": "fileSearchStores/supportdocsarticles-rydj9ouzuqu4"
 }
